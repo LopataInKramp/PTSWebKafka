@@ -1,0 +1,36 @@
+{
+  "name": "web-app-project-backend",
+  "version": "1.0.0",
+  "description": "Backend for the web application with signup and action features using CockroachDB",
+  "main": "src/app.ts",
+  "scripts": {
+    "start": "ts-node src/app.ts",
+    "build": "tsc",
+    "dev": "ts-node-dev src/app.ts"
+  },
+  "dependencies": {
+    "avsc": "^5.7.7",
+    "axios": "^1.6.0",
+    "body-parser": "^1.19.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.0.3",
+    "express": "^4.17.1",
+    "kafkajs": "^2.2.4",
+    "pg": "^8.7.1",
+    "typeorm": "^0.2.34",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "@types/axios": "^0.9.36",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^4.17.11",
+    "@types/node": "^16.11.7",
+    "@types/pg": "^8.16.0",
+    "@types/uuid": "^10.0.0",
+    "ts-node": "^10.9.2",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.9.3"
+  },
+  "author": "Your Name",
+  "license": "MIT"
+}

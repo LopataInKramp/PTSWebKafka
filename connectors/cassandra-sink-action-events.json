@@ -1,0 +1,16 @@
+{
+  "name": "cassandra-sink-action-events",
+  "config": {
+    "connector.class": "com.datastax.oss.kafka.sink.CassandraSinkConnector",
+    "tasks.max": "1",
+    "topics": "action-events",
+    "contactPoints": "cassandra",
+    "port": "9042",
+    "loadBalancing.localDc": "datacenter1",
+    "topic.action-events.webapp.action_events.mapping": "event_id=value.event_id,user_id=value.user_id,action_type=value.action_type,description=value.description,timestamp=value.timestamp",
+    "topic.action-events.webapp.action_events.consistencyLevel": "ONE",
+    "key.converter": "org.apache.kafka.connect.storage.StringConverter",
+    "value.converter": "io.confluent.connect.avro.AvroConverter",
+    "value.converter.schema.registry.url": "http://schema-registry:8081"
+  }
+}

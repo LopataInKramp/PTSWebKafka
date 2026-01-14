@@ -1,0 +1,3 @@
+docker exec -it cockroachdb cockroach sql --insecure --execute="USE webapp; INSERT INTO users (id, username, password) VALUES ('00000000-0000-0000-0000-000000000001', 'testuser', 'testpass') ON CONFLICT DO NOTHING;"
+
+docker exec -it cassandra cqlsh -e "SELECT event_id, action_type, description FROM webapp.action_events LIMIT 10;"

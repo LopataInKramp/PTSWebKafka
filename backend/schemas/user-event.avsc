@@ -1,0 +1,39 @@
+{
+  "type": "record",
+  "name": "UserEvent",
+  "namespace": "com.webapp.events",
+  "fields": [
+    {
+      "name": "event_id",
+      "type": "string",
+      "doc": "Unique identifier for the event"
+    },
+    {
+      "name": "user_id",
+      "type": "string",
+      "doc": "User identifier"
+    },
+    {
+      "name": "username",
+      "type": "string",
+      "doc": "Username"
+    },
+    {
+      "name": "email",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "User email address"
+    },
+    {
+      "name": "event_type",
+      "type": "string",
+      "doc": "Type of event: signup or login"
+    },
+    {
+      "name": "timestamp",
+      "type": "long",
+      "logicalType": "timestamp-millis",
+      "doc": "Event timestamp in milliseconds"
+    }
+  ]
+}
