@@ -1,3 +1,63 @@
 docker exec -it cockroachdb cockroach sql --insecure --execute="USE webapp; INSERT INTO users (id, username, password) VALUES ('00000000-0000-0000-0000-000000000001', 'testuser', 'testpass') ON CONFLICT DO NOTHING;"
 
 docker exec -it cassandra cqlsh -e "SELECT event_id, action_type, description FROM webapp.action_events LIMIT 10;"
+
+CREATE STREAM action_events_stream (
+  event_id VARCHAR KEY,
+  user_id VARCHAR,
+  action_type VARCHAR,
+  description VARCHAR,
+  timestamp BIGINT
+) WITH (
+  KAFKA_TOPIC='action-events',
+  VALUE_FORMAT='AVRO'
+);
+
+CREATE TABLE action_events_table AS
+  SELECT event_id, LATEST_BY_OFFSET(user_id) AS user_id, LATEST_BY_OFFSET(action_type) AS action_type, LATEST_BY_OFFSET(description) AS description, LATEST_BY_OFFSET(timestamp) AS timestamp
+  FROM action_events_stream
+  GROUP BY event_id;
+
+docker exec -it ksqldb-cli ksql http://ksqldb:8088
+
+SHOW TOPICS;
+
+PRINT 'action-events' FROM BEGINNING LIMIT 10;
+
+SHOW CONNECTORS;
+
+SHOW STREAMS;
+
+SHOW TABLES;
+
+SHOW QUERIES;
+
+SELECT * FROM action_events_table WHERE event_id = '00000000-0000-0000-0000-000000000001';
+
+SELECT * FROM action_events_stream EMIT CHANGES LIMIT 10;
+
+SELECT * FROM action_events_stream WHERE action_type = 'user_action' EMIT CHANGES LIMIT 10;
+
+CREATE STREAM user_action_stream AS
+  SELECT
+    event_id AS user_action_id,
+    user_id,
+    description,
+    timestamp
+  FROM action_events_stream
+  WHERE action_type = 'user_action';
+
+SELECT * FROM user_action_stream EMIT CHANGES LIMIT 10;
+
+
+CREATE TABLE user_action_counts_per_minute AS
+  SELECT
+    user_id,
+    COUNT(*) AS action_count
+  FROM user_action_stream
+  WINDOW TUMBLING (SIZE 1 MINUTE)
+  GROUP BY user_id;
+
+SELECT * FROM user_action_counts_per_minute WHERE user_id = '00000000-0000-0000-0000-000000000001';
+
+docker exec -it cassandra cqlsh -e "SELECT * FROM webapp.user_action_counts_per_minute;"

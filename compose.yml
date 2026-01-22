@@ -51,6 +51,8 @@ services:
       KAFKA_JMX_HOSTNAME: localhost
       KAFKA_PROCESS_ROLES: "broker,controller"
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka-kraft:29093"
       KAFKA_LISTENERS: "PLAINTEXT://kafka-kraft:29092,CONTROLLER://kafka-kraft:29093,PLAINTEXT_HOST://0.0.0.0:9092"
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
@@ -128,6 +130,32 @@ services:
     command: server /data --console-address ":9001"
     volumes:
       - minio-data:/data
+    networks:
+      - kafka-network
+
+  ksqldb:
+    image: confluentinc/ksqldb-server
+    container_name: ksqldb
+    depends_on:
+      - kafka-broker
+      - schema-registry
+    ports:
+      - "8088:8088"
+    environment:
+      KSQL_BOOTSTRAP_SERVERS: "kafka-broker:29092"
+      KSQL_LISTENERS: "http://0.0.0.0:8088"
+      KSQL_KSQL_SERVICE_ID: "ksql_service_1"
+      KSQL_KSQL_SCHEMA_REGISTRY_URL: "http://schema-registry:8081"
+      KSQL_KSQL_CONNECT_URL: "http://kafka-connect:8083"
+    networks:
+      - kafka-network
+
+  ksqldb-clis:
+    image: confluentinc/ksqldb-cli
+    container_name: ksqldb-cli
+    entrypoint: bash -c "sleep infinity"
+    depends_on:
+      - ksqldb
     networks:
       - kafka-network
 

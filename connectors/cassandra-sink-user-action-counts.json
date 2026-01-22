@@ -1,0 +1,16 @@
+{
+  "name": "cassandra-sink-user-action-counts",
+  "config": {
+    "connector.class": "com.datastax.oss.kafka.sink.CassandraSinkConnector",
+    "tasks.max": "1",
+    "topics": "USER_ACTION_COUNTS_PER_MINUTE",
+    "contactPoints": "cassandra",
+    "port": "9042",
+    "loadBalancing.localDc": "datacenter1",
+    "topic.USER_ACTION_COUNTS_PER_MINUTE.webapp.user_action_counts_per_minute.mapping": "action_count=value.ACTION_COUNT",
+    "topic.USER_ACTION_COUNTS_PER_MINUTE.webapp.user_action_counts_per_minute.consistencyLevel": "ONE",
+    "key.converter": "org.apache.kafka.connect.storage.StringConverter",
+    "value.converter": "io.confluent.connect.avro.AvroConverter",
+    "value.converter.schema.registry.url": "http://schema-registry:8081"
+  }
+}
